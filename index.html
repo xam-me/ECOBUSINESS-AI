@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoBusiness AI</title>
+  <meta name="description" content="Sistema web para pequeños comercios: pronóstico semanal de ventas, compra sugerida, riesgo de faltantes, simulación de precios y estadística aplicada.">
+  <meta name="theme-color" content="#0050C5">
+  <link rel="icon" href="img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/portada.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-laptop" viewBox="0 0 64 64"><rect x="12" y="14" width="40" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M6 48h52l-4 6H10z" fill="currentColor"/><path d="M20 34l8-8 6 5 9-10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 64 64"><rect x="8" y="36" width="12" height="20" rx="2" fill="currentColor" opacity=".45"/><rect x="26" y="24" width="12" height="32" rx="2" fill="currentColor" opacity=".7"/><rect x="44" y="8" width="12" height="48" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 64 64"><path d="M6 32 26 8h28a4 4 0 0 1 4 4v40a4 4 0 0 1-4 4H26z" fill="currentColor"/><circle cx="17" cy="32" r="3.5" fill="#fff"/><text x="40" y="42" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans, Arial, sans-serif">$</text></symbol>
+    <symbol id="i-check" viewBox="0 0 64 64"><rect x="12" y="10" width="40" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><rect x="24" y="5" width="16" height="9" rx="3" fill="currentColor"/><path d="M22 35l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 64 64"><circle cx="28" cy="36" r="21" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="28" cy="36" r="12" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="28" cy="36" r="4" fill="currentColor"/><path d="M31 33 56 8m0 0v11m0-11H45" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cubes" viewBox="0 0 64 64"><g stroke="#fff" stroke-width="2.5" stroke-linejoin="round"><path d="M32 3l14 7v16l-14 7-14-7V10z" fill="currentColor" opacity=".8"/><path d="M18 31l14 7v16L18 61 4 54V38z" fill="currentColor"/><path d="M46 31l14 7v16l-14 7-14-7V38z" fill="currentColor"/></g><path d="M32 18l14-8M32 18v15M32 18L18 10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#inicio" aria-label="EcoBusiness AI, ir al inicio">
+        <img class="brand-mark" src="img/logo-icon.png" alt="" width="46" height="44">
+        <span class="brand-name">EcoBusiness <b>AI</b></span>
+      </a>
+      <nav id="nav" aria-label="Secciones">
+        <a href="#inicio" data-nav="inicio">Inicio</a>
+        <a href="#registro" data-nav="registro">Registro</a>
+        <a href="#ecopredict" data-nav="ecopredict">EcoPredict</a>
+        <a href="#riesgo" data-nav="riesgo">Riesgo</a>
+        <a href="#preciosmart" data-nav="preciosmart">PrecioSmart</a>
+        <a href="#inferencia" data-nav="inferencia">Inferencia</a>
+        <a href="#distribuciones" data-nav="distribuciones">Distribuciones</a>
+        <a href="#muestreo" data-nav="muestreo">Muestreo</a>
+        <a href="#proyecto" data-nav="proyecto">Proyecto</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="productbar" class="productbar" hidden>
+    <div class="wrap productbar-in">
+      <label for="product-select">Producto</label>
+      <select id="product-select"></select>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-new-product">Nuevo producto</button>
+    </div>
+  </div>
+
+  <main id="main">
+
+    <!-- =====================================================  INICIO  ===== -->
+    <section id="view-inicio" class="view">
+      <!-- ===== PORTADA 3D: el recorrido cambia al bajar (js/hero3d.js) ===== -->
+      <div class="story" id="story">
+        <div class="stage">
+          <canvas id="c3d" role="img" aria-label="Gráfico de ventas en 3D"></canvas>
+          <div id="labels3d" aria-hidden="true"><svg></svg></div>
+          <div class="tools3d">
+            <button type="button" id="btn-in" aria-label="Acercar">+</button>
+            <button type="button" id="btn-out" aria-label="Alejar">−</button>
+            <button type="button" id="btn-center">Centrar</button>
+            <button type="button" id="btn-blueprint" aria-pressed="false">Ver plano</button>
+            <button type="button" id="btn-sound" aria-pressed="false">Sonido</button>
+          </div>
+        </div>
+
+        <div class="beats">
+          <div class="beat"><div class="beat-inner"><div class="beat-copy">
+            <p class="kicker">EcoBusiness AI</p>
+            <h1 tabindex="-1">Cuánto comprar.<span>A qué precio vender.</span></h1>
+            <p>Estas barras son tus ventas semanales. Mantén presionado el botón y mira nacer la semana que viene.</p>
+            <button type="button" class="hold" id="btn-hold"><i aria-hidden="true"></i>Mantén presionado para predecir</button>
+            <p class="predict-out" aria-live="polite">Pronóstico: <strong><span id="pron-value">–</span> unidades</strong></p>
+            <p class="small">Arrastra el gráfico para girarlo. Baja para continuar ↓</p>
+          </div></div></div>
+
+          <div class="beat beat-right"><div class="beat-inner"><div class="beat-copy">
+            <p class="kicker">De cerca</p>
+            <h2>La barra de cristal <span>es el pronóstico.</span></h2>
+            <p>Se calcula con las últimas ventas de <b id="pron-name">tu producto</b>. El gráfico muestra hasta <span id="pron-weeks">12</span> semanas. Es una estimación, no una promesa.</p>
+          </div></div></div>
+
+          <div class="beat beat-top"><div class="beat-inner"><div class="beat-copy">
+            <p class="kicker">Por dentro</p>
+            <h2>Cinco piezas, un sistema.</h2>
+            <p>Cada capa del gráfico es una parte de EcoBusiness AI.</p>
+          </div></div></div>
+
+          <div class="beat beat-top"><div class="beat-inner"><div class="beat-copy">
+            <p class="kicker">Alrededor</p>
+            <h2>Del dato a la decisión.</h2>
+            <p>Anotas, miras la tendencia, estimas la demanda y pruebas un precio.</p>
+          </div></div></div>
+
+          <div class="beat"><div class="beat-inner"><div class="beat-copy">
+            <p class="kicker">Todo junto</p>
+            <h2>Tú tomas <span>la decisión.</span></h2>
+            <p>El sistema te muestra las cuentas. Tus datos se quedan en este navegador.</p>
+            <div class="actions">
+              <a class="btn btn-tag" href="#ecopredict">Calcular mi compra</a>
+              <a class="btn btn-ghost" href="#preciosmart">Simular precios</a>
+            </div>
+          </div></div></div>
+        </div>
+      </div>
+
+      <div class="wrap section home-rest">
+          <div class="demo" aria-labelledby="demo-title">
+            <h2 id="demo-title" class="demo-title banner">Mueve el precio</h2>
+            <p class="demo-sub">Mira cuánto ingresas y cuánto te queda con cada precio.</p>
+            <div class="demo-top">
+              <div class="pricetag" aria-hidden="true"><span class="cur">Bs</span><span id="hero-price-out">10,00</span></div>
+              <dl class="readouts">
+                <div><dt>Unidades</dt><dd id="r-qty">100</dd></div>
+                <div><dt>Ingreso</dt><dd id="r-it">1.000</dd></div>
+                <div><dt>Margen</dt><dd id="r-mg">400</dd></div>
+              </dl>
+            </div>
+            <label for="hero-price" class="sr-only">Precio de venta en bolivianos</label>
+            <input id="hero-price" class="range" type="range" min="7" max="16" step="0.5" value="10">
+            <div id="hero-chart" class="chart" style="min-height:250px"></div>
+            <ul class="legend">
+              <li><i style="background:#0050C5"></i>Ingreso: lo que entra a caja</li>
+              <li><i style="background:#E8801A"></i>Margen: lo que queda después de pagar la mercadería</li>
+            </ul>
+            <p id="hero-insight" class="insight"></p>
+            <p class="demo-note">Datos hipotéticos del informe: Q = 200 − 10P y un costo de Bs 6 por unidad.</p>
+          </div>
+      </div>
+
+      <div class="wrap section">
+        <h2 class="h-section banner">Cómo se conectan</h2>
+        <ol class="loop">
+          <li>
+            <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-laptop"/></svg>
+            <h3>Caja diaria</h3>
+            <p>Registras lo que vendes cada día y cuántas veces se agotó un producto.</p>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bars"/></svg>
+            <h3>EcoPredict</h3>
+            <p>Proyecta las ventas de la próxima semana y sugiere cuánto comprar.</p>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tag"/></svg>
+            <h3>PrecioSmart</h3>
+            <p>Usa ese pronóstico como punto de partida para probar precios distintos.</p>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-check"/></svg>
+            <h3>Tu decisión</h3>
+            <p>Compras, ajustas un precio y las nuevas ventas vuelven a la caja.</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="wrap section">
+        <div class="duo">
+          <article class="duo-a">
+            <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bars"/></svg>
+            <h2>¿Cuánto compro esta semana?</h2>
+            <p>EcoPredict mira tus ventas semanales, compara tres métodos de pronóstico y te dice cuántas unidades comprar según lo que ya tienes en el local.</p>
+            <a class="btn btn-light" href="#ecopredict">Abrir EcoPredict</a>
+          </article>
+          <article class="duo-b">
+            <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tag"/></svg>
+            <h2>¿A qué precio vendo?</h2>
+            <p>PrecioSmart muestra el ingreso y el margen de cada precio posible, para que no confundas lo que entra con lo que ganas.</p>
+            <a class="btn btn-dark" href="#preciosmart">Abrir PrecioSmart</a>
+          </article>
+        </div>
+      </div>
+
+      <div class="wrap section">
+        <h2 class="h-section banner">Herramientas de estadística</h2>
+        <p class="lead-sm">Además del pronóstico y los precios, el sistema incluye cuatro ventanas con los temas de Probabilidad y Estadística 2 aplicados al comercio.</p>
+        <ul class="toolgrid">
+          <li><a href="#riesgo"><h3>Riesgo</h3><p>Cuánto reservar para no quedarte sin producto, con el nivel de servicio que elijas.</p></a></li>
+          <li><a href="#inferencia"><h3>Inferencia</h3><p>Intervalos y pruebas para saber si una diferencia es real o casualidad.</p></a></li>
+          <li><a href="#distribuciones"><h3>Distribuciones</h3><p>Calculadora de probabilidades con ejemplos de clientes, lotes y entregas.</p></a></li>
+          <li><a href="#muestreo"><h3>Muestreo</h3><p>Cuántos datos necesitas y cómo elegir la muestra.</p></a></li>
+        </ul>
+      </div>
+
+      <div class="wrap section section-last">
+        <div class="note-block">
+          <h2>Antes de usarlo</h2>
+          <p>La sigla AI significa aquí analítica asistida por datos. En esta primera versión los pronósticos usan métodos estadísticos clásicos, fáciles de explicar y adecuados para pocos datos. Un promedio no es inteligencia artificial avanzada, y el proyecto no lo presenta como tal.</p>
+          <p>Todo resultado es una referencia: el comerciante conserva la decisión final.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- las vistas Registro, EcoPredict y PrecioSmart se construyen en js/app.js -->
+    <section id="view-registro" class="view" hidden></section>
+    <section id="view-ecopredict" class="view" hidden></section>
+    <section id="view-riesgo" class="view" hidden></section>
+    <section id="view-preciosmart" class="view" hidden></section>
+    <section id="view-inferencia" class="view" hidden></section>
+    <section id="view-distribuciones" class="view" hidden></section>
+    <section id="view-muestreo" class="view" hidden></section>
+
+    <!-- ====================================================  PROYECTO  ===== -->
+    <section id="view-proyecto" class="view" hidden>
+      <div class="wrap">
+        <div class="page-head">
+          <h1 tabindex="-1">Proyecto</h1>
+          <p>El informe académico que sustenta este sistema, resumido en palabras sencillas.</p>
+        </div>
+
+        <div class="doc-grid">
+          <nav class="toc" aria-label="Contenido del proyecto">
+            <a href="#proyecto/resumen">Resumen</a>
+            <a href="#proyecto/problema">El problema</a>
+            <a href="#proyecto/objetivos">Objetivos</a>
+            <a href="#proyecto/teoria">Ideas y fórmulas</a>
+            <a href="#proyecto/estadistica">Fundamentos estadísticos</a>
+            <a href="#proyecto/metodo">Metodología</a>
+            <a href="#proyecto/limites">Alcances y límites</a>
+            <a href="#proyecto/anexos">Entrevista y referencias</a>
+          </nav>
+
+          <div class="doc">
+            <!-- ======= Portada ======= -->
+            <section class="cover" id="p-portada" aria-label="Carátula del proyecto">
+              <div class="cover-head">
+                <img class="cover-seal" src="img/ficct_logo.png" alt="Escudo de la Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones" width="96" height="125">
+                <p class="cover-uni">UNIVERSIDAD AUTÓNOMA “GABRIEL RENÉ MORENO”
+                  <span>FACULTAD DE INGENIERÍA EN CIENCIAS DE LA COMPUTACIÓN Y TELECOMUNICACIONES</span>
+                  <span>Ingeniería en Sistemas</span></p>
+              </div>
+              <h2 class="cover-title">EcoBusiness AI: sistema web para la gestión económica, predicción de demanda y simulación de precios</h2>
+              <p class="cover-sub">Proyecto integrador de investigación académica y aplicada</p>
+
+              <!-- EDITA AQUÍ: integrantes del equipo (nombre y registro). Copia una fila <tr> para agregar a otra persona. -->
+              <div class="table-wrap cover-team">
+                <table class="ledger ledger-doc">
+                  <thead><tr><th scope="col">Nombre</th><th scope="col">Registro</th></tr></thead>
+                  <tbody>
+                    <tr><td>Maria Elena Perez Siles</td><td>224059181</td></tr>
+                    <tr><td>Víctor Eliel Nolvani Ramirez</td><td>225002221</td></tr>
+                    <tr><td>Pablo Alejandro Osorio Portanda</td><td>225002310</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <dl class="cover-meta">
+                <div><dt>Materia</dt><dd>Economía para la Gestión</dd></div>
+                <div><dt>Sigla</dt><dd>ECO-300</dd></div>
+                <div><dt>Grupo</dt><dd>SB</dd></div>
+                <div><dt>Docente</dt><dd>Terrazas Soto Ricardo</dd></div>
+              </dl>
+              <p class="cover-foot">Santa Cruz, Bolivia<br>Gestión 2-2026</p>
+            </section>
+
+            <!-- ======= Resumen ======= -->
+            <section id="p-resumen">
+              <h2>Resumen</h2>
+              <p>EcoBusiness AI es un sistema web para pequeños negocios de Santa Cruz de la Sierra. Junta el registro de ventas, el pronóstico semanal de demanda, la sugerencia de compras y la simulación de precios.</p>
+              <p>Tiene dos componentes. <strong>EcoPredict</strong> proyecta las ventas de la semana siguiente de cada producto y las compara con lo que hay en existencia. <strong>PrecioSmart</strong> prueba distintos precios usando la elasticidad-precio, el ingreso y los costos.</p>
+              <p>Los pronósticos usan métodos simples (suavizamiento exponencial y promedio móvil) que se comparan con un método ingenuo. No se usa aprendizaje automático porque los datos disponibles no lo justificarían.</p>
+              <p class="keywords">Palabras clave: pronóstico de demanda, elasticidad-precio, simulación de precios, inventarios, pequeños comercios.</p>
+            </section>
+
+            <!-- ======= Problema ======= -->
+            <section id="p-problema">
+              <h2>El problema</h2>
+              <p>Cada semana, el dueño de un negocio pequeño decide cuánta mercadería comprar y a qué precio venderla. Casi siempre lo hace por intuición, porque sus datos están en cuadernos o en su memoria. Según la hipótesis de partida, esto se nota en tres situaciones:</p>
+              <div class="trio">
+                <div>
+                  <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-target"/></svg>
+                  <h3>Compra sin referencia</h3>
+                  <p>Si compras de menos, pierdes ventas. Si compras de más, tu dinero queda parado en mercadería que no rota.</p>
+                </div>
+                <div>
+                  <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-cubes"/></svg>
+                  <h3>Ventas no son demanda</h3>
+                  <p>Si un producto se agota a media jornada, el registro muestra menos de lo que los clientes querían comprar.</p>
+                </div>
+                <div>
+                  <svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tag"/></svg>
+                  <h3>Precio sin cuentas</h3>
+                  <p>Sumar un porcentaje fijo al costo ignora que un precio más alto puede hacerte vender menos.</p>
+                </div>
+              </div>
+              <p><strong>Pregunta principal.</strong> ¿Cómo puede un sistema web que integre el pronóstico semanal de ventas, la sugerencia de compras y la simulación de precios apoyar las decisiones de compra y de precio de los pequeños comercios minoristas de Santa Cruz de la Sierra?</p>
+              <details class="more">
+                <summary>Ver las cuatro preguntas específicas y la delimitación</summary>
+                <ol>
+                  <li>¿Qué variables de ventas, precios, costos e inventario deben registrarse para diagnosticar la gestión comercial?</li>
+                  <li>¿Qué método de pronóstico sirve con pocos datos históricos y cómo se mide su error?</li>
+                  <li>¿Cómo se combinan pronóstico, existencias, pedidos pendientes y tiempo de reposición para sugerir una compra?</li>
+                  <li>¿Cómo permiten la elasticidad, el ingreso total y los costos simular precios y distinguir ingreso de utilidad?</li>
+                </ol>
+                <ul>
+                  <li><strong>Tema:</strong> microeconomía aplicada, pronóstico de series de tiempo, inventarios básicos y sistemas web de gestión.</li>
+                  <li><strong>Lugar:</strong> ciudad de Santa Cruz de la Sierra, Bolivia.</li>
+                  <li><strong>Tiempo:</strong> gestión académica 2026, con historiales de 13 a 26 semanas.</li>
+                  <li><strong>Personas:</strong> dueños y administradores de tiendas de abarrotes, micromercados y negocios de accesorios.</li>
+                </ul>
+              </details>
+            </section>
+
+            <!-- ======= Objetivos ======= -->
+            <section id="p-objetivos">
+              <h2>Objetivos</h2>
+              <p><strong>Objetivo general.</strong> Diseñar un sistema web integrado, EcoBusiness AI, que apoye las decisiones de compra y de fijación de precios de pequeños comercios de Santa Cruz de la Sierra mediante el pronóstico de demanda semanal, la sugerencia de compras y la simulación de precios, con fundamento en la teoría económica, la estadística de pronósticos y la gestión de inventarios.</p>
+              <h3>Objetivos específicos</h3>
+              <ol>
+                <li>Diagnosticar, con entrevistas a una muestra piloto, cómo deciden hoy sus compras y precios y qué datos registran.</li>
+                <li>Elegir y fundamentar los conceptos económicos, estadísticos y de inventarios que sustentan cada función del sistema.</li>
+                <li>Diseñar el pronóstico semanal por producto de EcoPredict, con tratamiento de faltantes y promociones, medición del error y relación con la compra sugerida.</li>
+                <li>Diseñar la lógica de PrecioSmart para simular precio, ingreso, margen y utilidad a partir de la elasticidad y los costos.</li>
+                <li>Definir la arquitectura y el plan de desarrollo del prototipo y el plan de validación con datos de comercios.</li>
+              </ol>
+              <details class="more">
+                <summary>Ver la justificación</summary>
+                <ul>
+                  <li><strong>Teórica.</strong> Muestra cómo demanda, elasticidad, ingreso total y costos se convierten en reglas de cálculo que un sistema puede ejecutar.</li>
+                  <li><strong>Práctica.</strong> Da al comerciante una referencia semanal de compra y una forma de explorar precios antes de cambiarlos. Estos beneficios son potenciales y se evaluarán en el piloto.</li>
+                  <li><strong>Metodológica.</strong> Los pronósticos se comparan con un método ingenuo y se miden sobre semanas que el modelo no usó para ajustarse.</li>
+                  <li><strong>Social.</strong> Una herramienta sencilla y barata puede ayudar a que los pequeños comercios administren mejor su capital de trabajo.</li>
+                </ul>
+              </details>
+            </section>
+
+            <!-- ======= Teoría y fórmulas ======= -->
+            <section id="p-teoria">
+              <h2>Ideas y fórmulas</h2>
+              <p>El marco teórico incluye solo lo que sustenta una función concreta del sistema. Cada idea tiene su fórmula y, debajo, qué significa en palabras sencillas.</p>
+
+              <dl class="formulas">
+                <div>
+                  <dt>Demanda lineal</dt>
+                  <dd class="eq">Q = a − b·P</dd>
+                  <dd>Cuanto más sube el precio (P), menos unidades se venden (Q). El valor b indica cuántas unidades pierdes por cada boliviano que subes.</dd>
+                </div>
+                <div>
+                  <dt>Elasticidad-precio</dt>
+                  <dd class="eq">E = (ΔQ / ΔP) × (P₀ / Q₀)</dd>
+                  <dd>Mide qué tan sensibles son tus clientes al precio. Si |E| es mayor que 1, un aumento de precio te hace vender mucho menos.</dd>
+                </div>
+                <div>
+                  <dt>Ingreso total</dt>
+                  <dd class="eq">IT = P × Q = a·P − b·P²</dd>
+                  <dd>Es lo que entra a caja. Sube y luego baja a medida que subes el precio, y tiene un punto más alto.</dd>
+                </div>
+                <div>
+                  <dt>Precio de ingreso máximo</dt>
+                  <dd class="eq">P = a / 2b</dd>
+                  <dd>El precio con el que entra más dinero a caja. Ahí la elasticidad es exactamente 1.</dd>
+                </div>
+                <div>
+                  <dt>Utilidad</dt>
+                  <dd class="eq">π = (P − c) × Q − CF</dd>
+                  <dd>Lo que realmente ganas: por cada unidad queda el precio menos su costo (c), y de ahí se restan los costos fijos (CF), como el alquiler.</dd>
+                </div>
+                <div>
+                  <dt>Precio de margen máximo</dt>
+                  <dd class="eq">P = (a + b·c) / 2b</dd>
+                  <dd>El precio con el que te queda más dinero después de pagar la mercadería. Siempre es mayor que el de ingreso máximo.</dd>
+                </div>
+                <div>
+                  <dt>Suavizamiento exponencial</dt>
+                  <dd class="eq">ℓₜ = α·yₜ + (1 − α)·ℓₜ₋₁</dd>
+                  <dd>Un promedio que da más peso a las semanas recientes. Con α alto reacciona rápido; con α bajo es más tranquilo.</dd>
+                </div>
+                <div>
+                  <dt>Demanda a cubrir</dt>
+                  <dd class="eq">Dc = Q̂ × (L + T) / 7</dd>
+                  <dd>Lo que esperas vender hasta que llegue tu próximo pedido: L son los días que tarda el proveedor y T cada cuántos días compras.</dd>
+                </div>
+                <div>
+                  <dt>Compra sugerida</dt>
+                  <dd class="eq">C = máx(0; Dc + R − I − O)</dd>
+                  <dd>Lo que necesitas cubrir, más una reserva (R), menos lo que ya tienes (I) y lo que ya viene en camino (O).</dd>
+                </div>
+                <div>
+                  <dt>Errores del pronóstico</dt>
+                  <dd class="eq">MAE = (1/n)·Σ|y − ŷ|  ·  WAPE = Σ|y − ŷ| / Σy</dd>
+                  <dd>El MAE dice cuántas unidades te equivocas por semana. El WAPE lo expresa como porcentaje de lo vendido. El MASE compara con el método ingenuo: si es menor que 1, lo supera.</dd>
+                </div>
+              </dl>
+
+              <h3>Elasticidad y efecto sobre el ingreso</h3>
+              <div class="table-wrap">
+                <table class="ledger ledger-doc">
+                  <thead><tr><th>Valor de |E|</th><th>Clasificación</th><th>Si el precio sube</th><th>Si el precio baja</th></tr></thead>
+                  <tbody>
+                    <tr><td>Mayor que 1</td><td>Elástica</td><td>El ingreso total baja</td><td>El ingreso total sube</td></tr>
+                    <tr><td>Igual a 1</td><td>Unitaria</td><td>El ingreso no cambia</td><td>El ingreso no cambia</td></tr>
+                    <tr><td>Menor que 1</td><td>Inelástica</td><td>El ingreso total sube</td><td>El ingreso total baja</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>Situaciones que afectan el pronóstico</h3>
+              <div class="table-wrap">
+                <table class="ledger ledger-doc">
+                  <thead><tr><th>Situación</th><th>Qué provoca</th><th>Qué hace EcoPredict</th></tr></thead>
+                  <tbody>
+                    <tr><td>Quiebre de stock</td><td>Las ventas subestiman la demanda</td><td>Registra el faltante y sustituye esa semana por el promedio de semanas normales</td></tr>
+                    <tr><td>Promociones y cambios de precio</td><td>Distorsionan el nivel habitual</td><td>Los marca como eventos y no los mezcla con las semanas normales</td></tr>
+                    <tr><td>Estacionalidad semanal</td><td>Algunos días venden más que otros</td><td>Se puede medir por día de la semana con pocas semanas</td></tr>
+                    <tr><td>Estacionalidad anual</td><td>Carnaval, Todos Santos, fin de año</td><td>No se estima con menos de dos años; se usan marcas o ajuste manual</td></tr>
+                    <tr><td>Venta esporádica</td><td>Muchas semanas con cero</td><td>Agrupar por categoría o, en el futuro, métodos para demanda intermitente</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <details class="more">
+                <summary>Ver qué incluye la primera versión y qué queda para después</summary>
+                <ul>
+                  <li><strong>Contemplado:</strong> pronóstico semanal, existencias, cantidad sugerida de compra y registro de faltantes.</li>
+                  <li><strong>Mejora recomendable:</strong> pedidos pendientes, tiempo de reposición, período de revisión y reserva definida por el usuario.</li>
+                  <li><strong>Versiones futuras:</strong> reserva calculada con el error del pronóstico, cantidad económica de pedido, modelos con tendencia o regresión.</li>
+                </ul>
+                <p>Este prototipo ya incluye lo contemplado y la mejora recomendable.</p>
+              </details>
+            </section>
+
+            <!-- ======= Fundamentos estadísticos ======= -->
+            <section id="p-estadistica">
+              <h2>Fundamentos estadísticos</h2>
+              <p>Esta versión incorpora temas de Probabilidad y Estadística 2. Cada uno resuelve un punto concreto que antes quedaba pendiente o sin respaldo. Las fórmulas están en <code>js/stats.js</code> y se prueban con ejemplos de las guías de la materia.</p>
+              <div class="table-wrap"><table class="ledger ledger-doc">
+                <thead><tr><th scope="col">Tema</th><th scope="col">Qué resuelve en el sistema</th><th scope="col">Ventana</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Variable aleatoria, esperanza y varianza</th><td>Medir la incertidumbre de ventas y utilidad.</td><td><a href="#riesgo">Riesgo</a></td></tr>
+                  <tr><th scope="row">Distribución normal y tabla Z</th><td>Reserva de seguridad: antes «versión futura», ahora calculada con el nivel de servicio.</td><td><a href="#riesgo">Riesgo</a></td></tr>
+                  <tr><th scope="row">Poisson</th><td>Compra de productos de venta esporádica (Tabla 4 del informe).</td><td><a href="#riesgo">Riesgo</a></td></tr>
+                  <tr><th scope="row">Bernoulli y binomial</th><td>Probabilidad de que se agote en las próximas semanas.</td><td><a href="#riesgo">Riesgo</a></td></tr>
+                  <tr><th scope="row">Hipergeométrica</th><td>Control de lotes y de inventario sin devolver los elementos.</td><td><a href="#distribuciones">Distribuciones</a></td></tr>
+                  <tr><th scope="row">Uniforme</th><td>Plazo incierto del proveedor.</td><td><a href="#riesgo">Riesgo</a></td></tr>
+                  <tr><th scope="row">Distribuciones muestrales y teorema del límite central</th><td>Entender por qué un promedio de varias semanas es más estable.</td><td><a href="#muestreo">Muestreo</a></td></tr>
+                  <tr><th scope="row">Intervalos de confianza (z y t)</th><td>Rango de la venta media y de la frecuencia de faltantes.</td><td><a href="#inferencia">Inferencia</a></td></tr>
+                  <tr><th scope="row">Tamaño de muestra</th><td>Reemplaza el criterio «10 a 15 semanas» por un cálculo.</td><td><a href="#muestreo">Muestreo</a></td></tr>
+                  <tr><th scope="row">Tipos de muestreo</th><td>Elegir qué productos o comercios revisar.</td><td><a href="#muestreo">Muestreo</a></td></tr>
+                  <tr><th scope="row">Pruebas de hipótesis</th><td>Verificar con datos que el método supera al ingenuo y que un cambio de precio movió las ventas.</td><td><a href="#inferencia">Inferencia</a></td></tr>
+                  <tr><th scope="row">Covarianza y correlación</th><td>Relación precio-cantidad y elasticidad aproximada.</td><td><a href="#inferencia">Inferencia</a></td></tr>
+                </tbody></table></div>
+              <h3>Fórmula de la reserva de seguridad</h3>
+              <dl class="formulas"><div><dt>Reserva con la distribución normal</dt><dd class="eq">R = z · σe · √((L + T) / 7)</dd><dd>z sale del nivel de servicio elegido (95 % → 1,645), σe es la desviación del error del pronóstico, L el plazo del proveedor y T los días entre compras.</dd></div></dl>
+              <h3>Cuidados al interpretar</h3>
+              <ul>
+                <li>La normalidad de los errores es un supuesto que con pocas semanas no se puede comprobar bien.</li>
+                <li>Con menos de 30 semanas se usa la t de Student; para una proporción se exige n ≥ 30 y se avisa cuando no se cumple.</li>
+                <li>«No rechazar H₀» no prueba que no haya efecto: con pocas semanas la prueba tiene poca fuerza.</li>
+                <li>Las fórmulas suponen semanas independientes; con tendencia o estacionalidad fuerte los resultados son más aproximados.</li>
+                <li>La muestra piloto es por conveniencia: los intervalos valen para cada comercio, no para todos los de Santa Cruz.</li>
+                <li>La prueba pareada (método contra ingenuo) viene del capítulo 9 del libro de Moya y Saravia. El plazo uniforme del proveedor y la pendiente precio-cantidad son aplicaciones propias y se marcan como exploratorias.</li>
+              </ul>
+            </section>
+
+            <!-- ======= Metodología ======= -->
+            <section id="p-metodo">
+              <h2>Metodología</h2>
+              <p>El proyecto combina dos procesos distintos: cómo se investiga y cómo se construye el software.</p>
+
+              <h3>Cómo se investiga</h3>
+              <div class="table-wrap">
+                <table class="ledger ledger-doc">
+                  <thead><tr><th>Dimensión</th><th>Decisión</th><th>Por qué</th></tr></thead>
+                  <tbody>
+                    <tr><td>Enfoque</td><td>Mixto, con predominio cuantitativo</td><td>Los modelos usan números; las entrevistas aportan requisitos de uso</td></tr>
+                    <tr><td>Tipo</td><td>Aplicada</td><td>Responde a un problema práctico de gestión</td></tr>
+                    <tr><td>Alcance</td><td>Descriptivo</td><td>Describe decisiones y ventas; no prueba causalidad</td></tr>
+                    <tr><td>Diseño</td><td>No experimental; longitudinal para ventas y transeccional para entrevistas</td><td>No se manipulan variables; las series son semanales y retrospectivas</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>La muestra piloto es de <strong>cinco a diez comercios</strong> elegidos por conveniencia, con al menos 13 semanas de ventas. Como no es una muestra probabilística, sus resultados sirven para probar el sistema y no se generalizan a todos los negocios.</p>
+
+              <h3>Cómo se calcula: los ocho pasos de la cátedra</h3>
+              <ol class="steps8">
+                <li>Identificar lo que necesita el comerciante.</li>
+                <li>Identificar el tema económico que aplica.</li>
+                <li>Extraer y depurar los datos.</li>
+                <li>Elegir la fórmula.</li>
+                <li>Sustituir los valores.</li>
+                <li>Desarrollar las operaciones.</li>
+                <li>Comprobar el resultado con números.</li>
+                <li>Interpretarlo económicamente para orientar la decisión.</li>
+              </ol>
+              <p>PrecioSmart muestra estos pasos con tus propios números, en la sección «Ver el cálculo paso a paso».</p>
+
+              <h3>Cómo se construye: Proceso Unificado (PUDS)</h3>
+              <p>El software se desarrolla por incrementos, en cuatro fases: inicio, elaboración, construcción y transición.</p>
+              <div class="table-wrap">
+                <table class="ledger ledger-doc">
+                  <thead><tr><th>Iteración</th><th>Contenido</th><th>Entregables</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>Requisitos, casos de uso, modelo de datos y registro</td><td>Especificación de requisitos; registro funcional</td></tr>
+                    <tr><td>2</td><td>EcoPredict: métodos de referencia, suavizamiento y error</td><td>Módulo de pronóstico y reporte de errores</td></tr>
+                    <tr><td>3</td><td>PrecioSmart: costos, escenarios, ingreso y margen</td><td>Módulo de simulación de precios</td></tr>
+                    <tr><td>4</td><td>Integración, compra sugerida y pruebas con datos de comercios</td><td>Prototipo integrado; informe de pruebas</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <details class="more">
+                <summary>Ver la arquitectura técnica</summary>
+                <p>El diseño del informe usa el patrón Modelo-Vista-Controlador, con Python y Flask en el servidor, SQLAlchemy para la base de datos (SQLite en desarrollo, PostgreSQL en producción) y una interfaz con plantillas HTML adaptables a pantallas pequeñas.</p>
+                <p>Las reglas económicas y estadísticas van en una capa de servicios separada, para poder probarlas con datos de ejemplo. Este prototipo sigue esa idea: todas las fórmulas están en <code>js/engine.js</code>, aparte de la pantalla.</p>
+              </details>
+            </section>
+
+            <!-- ======= Alcances y límites ======= -->
+            <section id="p-limites">
+              <h2>Alcances y límites</h2>
+              <p><strong>Alcance.</strong> Esta fase comprende el diseño conceptual del sistema, el modelado económico y estadístico de EcoPredict y PrecioSmart, la especificación de requisitos y el prototipo web. La validación con datos reales de comercios es una etapa posterior.</p>
+              <h3>Limitaciones</h3>
+              <ul>
+                <li>La calidad del pronóstico depende de que cada comercio registre sus ventas con continuidad y exactitud.</li>
+                <li>Con tres a seis meses de datos no se puede estimar la estacionalidad anual.</li>
+                <li>La elasticidad es una medida local; con pocos cambios de precio solo se explora con escenarios, no como predicción.</li>
+                <li>El sistema no reemplaza el análisis de la competencia ni de la inflación o la escasez de insumos.</li>
+                <li>Al inicio el margen se calcula sobre el costo directo; la utilidad completa requiere costos fijos.</li>
+                <li>La muestra es pequeña y no probabilística, así que los resultados no se generalizan.</li>
+              </ul>
+              <h3>Resultados esperados</h3>
+              <p>Se formulan como criterios que se podrán verificar, no como logros ya obtenidos:</p>
+              <ul>
+                <li>En la ventana de prueba, el método elegido tendrá menos error (WAPE y MASE) que el método ingenuo, y la prueba de hipótesis de la ventana Inferencia dirá si esa mejora es creíble.</li>
+                <li>Aplicada hacia atrás, la compra sugerida mostrará menos semanas con faltante o con exceso que la compra real del comerciante.</li>
+                <li>PrecioSmart mostrará con claridad la diferencia entre el precio de ingreso máximo y el de margen máximo.</li>
+              </ul>
+              <p>Si el método elegido no supera al ingenuo en algún tipo de producto, se informará y se mantendrá el más simple.</p>
+              <p><strong>Lo que resta</strong> es comprobar el diseño con datos reales: la fase piloto dirá si el pronóstico supera a la referencia, si la compra sugerida es útil y si la simulación ayuda a decidir mejor.</p>
+            </section>
+
+            <!-- ======= Anexos ======= -->
+            <section id="p-anexos">
+              <h2>Entrevista y referencias</h2>
+              <details class="more">
+                <summary>Guía de entrevista a comerciantes (piloto)</summary>
+                <p>Objetivo: diagnosticar cómo se toman las decisiones de compra y de precio y qué datos se registran.</p>
+                <ol>
+                  <li>¿Cómo determina actualmente la cantidad de mercadería que compra cada semana?</li>
+                  <li>¿Qué criterio utiliza para fijar el precio de venta de sus productos?</li>
+                  <li>¿Se le han agotado productos antes de lo previsto? ¿Con qué frecuencia y en qué productos?</li>
+                  <li>¿Ha tenido mercadería estancada durante semanas o meses? ¿De qué tipo?</li>
+                  <li>¿Cuánto tarda su proveedor en entregar un pedido y cada cuánto realiza sus compras?</li>
+                  <li>¿Hace promociones o cambia precios? ¿Los anota?</li>
+                  <li>¿Registra sus ventas diarias en cuadernos, planillas o algún software? ¿Desde cuándo?</li>
+                  <li>¿Estaría dispuesto a probar una herramienta web que sugiera cantidades de compra y evalúe precios, y a compartir sus registros de ventas sin datos sensibles?</li>
+                </ol>
+              </details>
+              <details class="more">
+                <summary>Referencias</summary>
+                <ul class="refs">
+                  <li>Chopra, S., &amp; Meindl, P. (2019). <em>Supply chain management: Strategy, planning, and operation</em> (7.ª ed.). Pearson.</li>
+                  <li>Croston, J. D. (1972). Forecasting and stock control for intermittent demands. <em>Operational Research Quarterly, 23</em>(3), 289–303.</li>
+                  <li>Datar, S. M., &amp; Rajan, M. V. (2018). <em>Horngren’s cost accounting: A managerial emphasis</em> (16.ª ed.). Pearson.</li>
+                  <li><em>Formulario de economía: Guía de fórmulas, procedimientos y ejemplos.</em> (s. f.). Universidad Autónoma Gabriel René Moreno, Economía para la Gestión (ECO300).</li>
+                  <li>Gutiérrez Zegarrundo, R. C. (2026a, 2026b, 2026c). Unidades I, II y IV [Diapositivas de PowerPoint]. Universidad Autónoma Gabriel René Moreno, ECO300.</li>
+                  <li>Heizer, J., Render, B., &amp; Munson, C. (2020). <em>Operations management: Sustainability and supply chain management</em> (13.ª ed.). Pearson.</li>
+                  <li>Hernández Sampieri, R., Fernández Collado, C., &amp; Baptista Lucio, P. (2014). <em>Metodología de la investigación</em> (6.ª ed.). McGraw-Hill.</li>
+                  <li>Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting: Principles and practice</em> (3.ª ed.). OTexts. <a href="https://otexts.com/fpp3/" target="_blank" rel="noopener">otexts.com/fpp3</a></li>
+                  <li>Hyndman, R. J., &amp; Koehler, A. B. (2006). Another look at measures of forecast accuracy. <em>International Journal of Forecasting, 22</em>(4), 679–688.</li>
+                  <li>Instituto Nacional de Estadística. (s. f.). <em>Encuesta a las micro y pequeñas empresas (MYPES).</em> Archivo Nacional de Datos.</li>
+                  <li>Jacobson, I., Booch, G., &amp; Rumbaugh, J. (1999). <em>The unified software development process.</em> Addison-Wesley.</li>
+                  <li>Makridakis, S., Wheelwright, S. C., &amp; Hyndman, R. J. (1998). <em>Forecasting: Methods and applications</em> (3.ª ed.). Wiley.</li>
+                  <li>Mankiw, N. G. (2021). <em>Principles of economics</em> (9.ª ed.). Cengage Learning.</li>
+                  <li>Pindyck, R. S., &amp; Rubinfeld, D. L. (2018). <em>Microeconomics</em> (9.ª ed.). Pearson.</li>
+                  <li>Varian, H. R. (2014). <em>Intermediate microeconomics: A modern approach</em> (9.ª ed.). W. W. Norton.</li>
+                </ul>
+              </details>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <img class="foot-logo" src="img/logo.png" alt="EcoBusiness AI: Predicción, Gestión, Precios" width="190" height="153">
+      <div class="foot-text">
+        <p><strong>Proyecto académico de Economía para la Gestión (ECO-300)</strong><br>Universidad Autónoma “Gabriel René Moreno”, Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones. Santa Cruz, Bolivia. Gestión 2-2026.</p>
+        <p class="muted">Los datos de ejemplo son hipotéticos y no provienen de ningún comercio real.</p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="dlg-new" class="dialog">
+    <form method="dialog" id="form-new">
+      <h2>Nuevo producto</h2>
+      <label for="new-name">Nombre del producto</label>
+      <input id="new-name" name="name" type="text" maxlength="60" required autocomplete="off" placeholder="Por ejemplo: Aceite 1 L">
+      <p class="hint">Después podrás completar precio, costo y ventas en la sección Registro.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="new-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-dark">Crear producto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/orbit.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/charts3d.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/hero3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Opcional. Solo se usa si en Render eliges "Blueprint".
+# Si sigues la guía del README (Static Site), puedes ignorar este archivo.
+services:
+  - type: web
+    name: ecobusiness-ai
+    runtime: static
+    buildCommand: echo "Sitio estatico, no hay nada que compilar"
+    staticPublishPath: .
